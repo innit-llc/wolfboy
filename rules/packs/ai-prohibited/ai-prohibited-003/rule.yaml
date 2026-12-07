@@ -85,6 +85,10 @@ rule_confidence: 0.5
 detector:
   engine: builtin-regex
   resolve_local_values: true
+  shared_vocabulary:
+    - race_concurrency_parts
+    - race_concurrency_prefixes
+    - promise_library_receivers
   match:
     - (?:[Pp]redict|PREDICT|[Ii]nfer|INFER|[Dd]educ|DEDUC|[Cc]lassif|CLASSIF|[Ee]stimat|ESTIMAT|[Rr]ecogni|RECOGNI|[Aa]naly[sz]|ANALY[SZ]|[Cc]ategori[sz]|CATEGORI[SZ]|[Dd]etect|DETECT|[Gg]uess|[Ii]dentif|IDENTIF|[Ll]abel|LABEL|[Tt]ag|[Ss]cor|SCOR|[Dd]eriv|[Ee]xtract|[Aa]ssess|[Aa]nnotat)[A-Za-z]{0,10}[_\-]?(?:(?<![A-Za-z0-9])(?:race|races|RACE)|Race|[Rr]acial|RACIAL|[Ee]thnic|ETHNIC|[Aa]ncestr|ANCESTR|[Rr]eligio|RELIGIO|[Ff]aith(?!ful)|FAITH|[Cc]reed|CREED|[Dd]enomination|DENOMINATION|[Ww]orldview|WORLDVIEW|[Pp]hilosophic|PHILOSOPHIC|[Ss]ectarian|[Ww]orship|WORSHIP|(?<![A-Za-z0-9])belief|Belief|BELIEF|[Pp]olitic|POLITIC|[Ii]deolog|IDEOLOG|[Pp]artisan|PARTISAN|[Tt]rade[_\-
       ]?[Uu]nion|TRADE[_\- ]?UNION|[Ll]abou?r[_\- ]?[Uu]nion|[Uu]nion[_\-
@@ -112,14 +116,14 @@ detector:
       not|Must not|DO
       NOT|NEVER)\b)[^\n]*?(?:[Dd]etermine|[Ii]dentify|[Gg]uess|[Cc]lassify|[Ii]nfer|[Pp]redict|[Ee]stimate|[Aa]ssess|[Tt]ell
       me|[Ww]hat (?:is|are)|[Ww]hich|[Dd]escribe|[Ss]tate the|[Rr]eturn the|[Oo]utput
-      the)[^\n]{0,90}(?:[Ee]thnicity|ETHNICITY|[Rr]acial|(?<![A-Za-z0-9])race(?![A-Za-z])|[Rr]eligion|RELIGION|[Rr]eligious|[Pp]hilosophical
+      the)[^\n]{0,90}(?:[Ee]thnicity|ETHNICITY|[Rr]acial|(?<![A-Za-z0-9])race(?![A-Za-z])(?![_\-]?(?&race_concurrency_parts)(?!(?<=[a-z])[a-z]|(?<=[A-Z])[A-Z]))(?!(?:\?\.|<[^\n<>()]{1,40}>)?\((?<=(?<![A-Za-z0-9_$])(?&promise_library_receivers)\??\.(?:race|Race|RACE)(?:\?\.|<[^\n<>()]{1,40}>)?\())|[Rr]eligion|RELIGION|[Rr]eligious|[Pp]hilosophical
       belief|[Ff]aith(?!ful)|[Cc]reed|[Ww]orldview|[Pp]olitical
       (?:affiliation|opinion|orientation|leaning|view)|[Pp]olitics|[Ii]deology|[Ss]exual
       orientation|[Ss]exuality|LGBTQ?|[Tt]rade union|[Uu]nion membership|[Ss]ex life)
-    - (?:demographics|Demographics|DEMOGRAPHICS|[Dd]emographic|attributes|[Aa]ttributes|ATTRIBUTES|faceAttributes|face_attributes|FaceAttributes|[Dd]etections?|DETECTION|[Ss]ubject|[Pp]erson|[Ff]aces?|[Pp]redictions?|[Aa]nalysis|[Rr]esults?|[Oo]utput|[Pp]rofile|row|Row|record|Record)\s*(?::\s*\{\s*|\??\s*(?:\.|\[\s*["']))\s*(?:race|Race|RACE|races|ethnicity|Ethnicity|ETHNICITY|ethnic_origin|ethnicGroup|religion|Religion|RELIGION|religiousBelief|religious_belief|belief|beliefs|faith|creed|worldview|politics|Politics|political_opinion|politicalOpinion|political_affiliation|politicalAffiliation|ideology|sexual_orientation|sexualOrientation|sexuality|sex_life|sexLife|trade_union|tradeUnion|union_membership|unionMembership)(?![A-Za-z])
+    - (?:demographics|Demographics|DEMOGRAPHICS|[Dd]emographic|attributes|[Aa]ttributes|ATTRIBUTES|faceAttributes|face_attributes|FaceAttributes|[Dd]etections?|DETECTION|[Ss]ubject|[Pp]erson|[Ff]aces?|[Pp]redictions?|[Aa]nalysis|[Rr]esults?|[Oo]utput|[Pp]rofile|row|Row|record|Record)\s*(?::\s*\{\s*|\??\s*(?:\.|\[\s*["']))\s*(?:(?:race|Race|RACE|races)(?![_\-]?(?&race_concurrency_parts)(?!(?<=[a-z])[a-z]|(?<=[A-Z])[A-Z]))|ethnicity|Ethnicity|ETHNICITY|ethnic_origin|ethnicGroup|religion|Religion|RELIGION|religiousBelief|religious_belief|belief|beliefs|faith|creed|worldview|politics|Politics|political_opinion|politicalOpinion|political_affiliation|politicalAffiliation|ideology|sexual_orientation|sexualOrientation|sexuality|sex_life|sexLife|trade_union|tradeUnion|union_membership|unionMembership)(?![A-Za-z])(?!(?:\?\.|<[^\n<>()]{1,40}>)?\((?<=(?<![A-Za-z0-9_$])(?&promise_library_receivers)\??\.(?:race|Race|RACE)(?:\?\.|<[^\n<>()]{1,40}>)?\())
     - "[Dd]ominant[_\\-]?(?:race|Race|RACE|ethnicity|Ethnicity|ETHNICITY)|dominant_race|DOMINANT_RA\
       CE|[Dd]ominant[_\\-]?\\{"
-    - (?:type|interface|enum|class|struct)\s+[A-Za-z]{0,16}(?:Race(?![a-z]*(?:track|way|course|[Cc]ondition))|Racial|Ethnic|Ancestr|Religio|Politic|Ideolog|Partisan|Sexual|Belief|Faith|Worldview)|(?<![A-Za-z0-9])(?:race|ethnicity|ethnic_origin|religion|religious_belief|politics|political_opinion|ideology|sexual_orientation|sexuality|sex_life|trade_union|union_membership|belief|beliefs|faith|worldview)\s*\??\s*:\s*[A-Z][A-Za-z]
+    - (?:type|interface|enum|class|struct)\s+[A-Za-z]{0,16}(?:(?<!(?<![A-Za-z0-9_$])(?&race_concurrency_prefixes))Race(?![a-z]*(?:track|way|course|[Cc]ondition))(?![_\-]?(?&race_concurrency_parts)(?!(?<=[a-z])[a-z]|(?<=[A-Z])[A-Z]))|Racial|Ethnic|Ancestr|Religio|Politic|Ideolog|Partisan|Sexual|Belief|Faith|Worldview)|(?<![A-Za-z0-9])(?:race|ethnicity|ethnic_origin|religion|religious_belief|politics|political_opinion|ideology|sexual_orientation|sexuality|sex_life|trade_union|union_membership|belief|beliefs|faith|worldview)\s*\??\s*:\s*[A-Z][A-Za-z]
     - "[\"'](?:CAUCASIAN|[Cc]aucasian|EAST[_ -]?ASIAN|[Ee]ast[_ -]?[Aa]sian|SOUTH[_
       -]?ASIAN|[Ss]outh[_ -]?[Aa]sian|SOUTHEAST[_ -]?ASIAN|[Ss]outheast[_ -]?[Aa]sian|MIDDLE[_
       -]?EASTERN|[Mm]iddle[_
@@ -128,7 +132,7 @@ detector:
       -]?(?:descendant|caribbean)|INDIGENOUS|[Ii]ndigenous|NATIVE[_ -]?AMERICAN|[Nn]ative[_
       -]?[Aa]merican|PACIFIC[_ -]?ISLANDER|[Pp]acific[_ -]?[Ii]slander|ETHNIC[_
       -]?ORIGIN|[Ee]thnic[_ -]?origin)[\"']"
-    - :\s*[A-Za-z]{0,16}(?:Race(?![a-z]*(?:track|way|course|[Cc]ondition))|Racial|Ethnic|Ancestr|Religio|Politic|Ideolog|Partisan|Sexual|Belief|Faith|Worldview|Creed|Denomination|TradeUnion|Union[Mm]embership)[A-Za-z]*\b
+    - :\s*[A-Za-z]{0,16}(?:(?<!(?<![A-Za-z0-9_$])(?&race_concurrency_prefixes))Race(?![a-z]*(?:track|way|course|[Cc]ondition))(?![_\-]?(?&race_concurrency_parts)(?!(?<=[a-z])[a-z]|(?<=[A-Z])[A-Z]))|Racial|Ethnic|Ancestr|Religio|Politic|Ideolog|Partisan|Sexual|Belief|Faith|Worldview|Creed|Denomination|TradeUnion|Union[Mm]embership)[A-Za-z]*\b
     - (?:[Rr]acial|RACIAL|[Ee]thnic|ETHNIC|[Aa]ncestr|ANCESTR|[Rr]eligio|RELIGIO|[Pp]olitic|POLITIC|[Ii]deolog|IDEOLOG|[Pp]artisan|PARTISAN|[Ww]orldview|WORLDVIEW|[Pp]hilosophic|PHILOSOPHIC|[Ss]exual|SEXUAL|[Uu]nion|UNION|[Ff]aith|FAITH|[Cc]reed|CREED)[A-Za-z]{0,12}[_\-
       ][A-Za-z]{1,12}[_\-
       ](?:[Cc]lasses|CLASSES|[Ll]abels|LABELS|[Bb]uckets|BUCKETS|[Cc]ategories|CATEGORIES|[Mm]odel|MODEL|[Hh]ead|HEAD|[Cc]lassifier|CLASSIFIER|[Ss]cores?|SCORES?|[Pp]redictions?|PREDICTIONS?|[Ll]ogits|LOGITS|[Ii]nference|INFERENCE)

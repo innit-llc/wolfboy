@@ -275,6 +275,13 @@ export function screenAgainLines(previous: readonly string[], current: readonly 
 export const QUICK_SCAN_DETAIL_FILE = "quick-scan.txt";
 
 /**
+ * The disclaimer every scan's output ends with, and with it `QUICK_SCAN_DETAIL_FILE`. One
+ * text: index.ts prints and writes it.
+ */
+export const SCAN_DISCLAIMER =
+  "This output is informational only and does not constitute legal advice. It identifies code that may not meet a cited standard and that requires human review; consult qualified counsel before acting on it.";
+
+/**
  * THE END OF THE FIRST SCREEN OUTSIDE CLAUDE CODE AND CI: where the rest
  * went (the file, when one was written), then the next step in three lines, the sample's address on a line of its own (it
  * fits 80 columns only there). `detail` is the file's path as the person can open it (relative to the folder they ran

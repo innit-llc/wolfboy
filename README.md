@@ -14,7 +14,7 @@ you where they disagree. Lawyers don't read code. Engineers don't read law. Wolf
    [how it works](HOW-IT-WORKS.md#how-it-works).
 
 ```bash
-npx wolfboy@0.1.3 scan
+npx wolfboy@0.1.4 scan
 ```
 
 That is step 1. You need Node.js 20 or later; in Windows PowerShell, type `npx.cmd` for `npx`. Run it in your
@@ -84,7 +84,7 @@ the plugin later, see [Update and remove](product/plugin/README.md#update-and-re
 Then say **"Scan this repository."** in Claude Code. From there, WolfBoy:
 
 1. prints the command that opens the review's own session. Run it in your terminal, in the same folder, and say "Scan
-   this repository." again in the session it opens. The first time it also offers `npm install -g wolfboy@0.1.3`, a
+   this repository." again in the session it opens. The first time it also offers `npm install -g wolfboy@0.1.4`, a
    one-time install that shortens the command to `wolfboy session`.
 2. asks up to four questions about your product that have no saved answer yet. Answers you gave in step 1, in the
    same folder, are reused; they are asked again only after an update changes a question, if the saved answers were
@@ -157,7 +157,7 @@ in order: [what it does not do](HOW-IT-WORKS.md#what-it-does-not-do).
 </details>
 <details><summary>Can it run in CI?</summary>
 
-The rules check can, on every pull request, with no AI and no key: `npx --yes wolfboy@0.1.3 scan --target .` It counts
+The rules check can, on every pull request, with no AI and no key: `npx --yes wolfboy@0.1.4 scan --target .` It counts
 the places on the lines a pull request changes and posts one neutral check run: [more](HOW-IT-WORKS.md#in-ci). A path
 that does not exist fails the step.
 The AI review does not run in CI in this release.
@@ -187,7 +187,7 @@ check: [the sample's](examples/book-club/sample-report/report.md#not-checked).
 
 ## Status and contributing
 
-Version 0.1.3 was released on 2026-11-27 (0.1.1 on 2026-11-21, 0.1.0 on 2026-11-16). INNIT LLC publishes WolfBoy, and it has one maintainer today, who reads
+Version 0.1.4 was released on 2026-12-07 (0.1.3 on 2026-11-27, 0.1.1 on 2026-11-21, 0.1.0 on 2026-11-16). INNIT LLC publishes WolfBoy, and it has one maintainer today, who reads
 every issue; there is no fixed reply time. Not in this release: the AI review in CI, a mode in which the CLI calls a
 model API with your own key, and a digital signature on the rule set the scanner loads
 ([Status](HOW-IT-WORKS.md#status)).

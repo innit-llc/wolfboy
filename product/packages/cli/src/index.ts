@@ -7,7 +7,8 @@ import { installPrintedRedaction, printedForm, valueText } from "./printed-outpu
 import { Command, Option } from "commander";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
-import { appendFileAt, declareProjectFolder, makeFolder, removePath, writeFileAt } from "./project-write.js";
+import { appendFileAt, declareProjectFolder, isLinkRefusal, makeFolder, removePath, writeFileAt } from "./project-write.js";
+import { StartupRefusal } from "./startup-refusal.js";
 import { claudeOfEditorExtension, foldersNoProgramComesFrom, programOnPath, programStart, spawnStart } from "./child-program.js";
 import { CLAUDE_CODE_FLOOR, claudeCodeVersion } from "./claude-version.js";
 import { gitBashForSession } from "./git-bash.js";
@@ -266,6 +267,7 @@ import {
   QUICK_SCAN_DETAIL_FILE,
   ReportDetailOptionError,
   resolveReportDetail,
+  SCAN_DISCLAIMER,
   SHIPPED_WORDS,
 } from "./report.js";
 import { grammarReport, prepareStructural } from "./structural/index.js";
@@ -308,7 +310,7 @@ import type {
   ReconcileInput,
   Rule,
 } from "wolfboy-schemas";
-import { readRegularFile } from "./project-read.js";
+import { kindWords, notRegularKindOf, readRegularFile } from "./project-read.js";
 import { atOrInside, locate } from "./file-identity.js";
 
 installPrintedRedaction();
@@ -344,8 +346,7 @@ function jobsLineSuffix(jobs: ResolvedJobs): string {
   return parts.length === 0 ? "" : ` (${parts.join(", ")})`;
 }
 
-const DISCLAIMER =
-  "This output is informational only and does not constitute legal advice. It identifies code that may not meet a cited standard and that requires human review; consult qualified counsel before acting on it.";
+const DISCLAIMER = SCAN_DISCLAIMER;
 
 /**
  * `--rules` applied, or the bundle unchanged when the option was not given.
@@ -733,6 +734,83 @@ function sessionRoundRefusal(dir: string, env: NodeJS.ProcessEnv, outGiven = tru
  */
 function scanFilesDefault(target: string | undefined): string {
   return join(target ?? ".", LEGAL_DIR_NAME, "findings.json");
+}
+
+/**
+ * `scan --out` naming a FOLDER: a folder that
+ * exists, or a value ending in a path separator, means `<folder>/findings.json`. [FIX6 item 7] A value ending in a
+ * separator that names an existing FILE is that file, as 0.1.3 wrote it (`named: "file"`), and the separator is `/`, and
+ * `\` only on Windows: elsewhere `\` is a letter of the name. Null for anything else, which stays the file it names.
+ */
+const OUT_TRAILING_SEPARATOR = process.platform === "win32" ? /[\\/]+$/ : /\/+$/;
+function outFolderFindings(out: string): { file: string; named: "folder" | "file" } | null {
+  const trailing = OUT_TRAILING_SEPARATOR.test(out);
+  const bare = trailing ? out.replace(OUT_TRAILING_SEPARATOR, "") || out : out;
+  let isFolder: boolean | null = null;
+  try {
+    isFolder = statSync(bare).isDirectory();
+  } catch {
+    isFolder = null;
+  }
+  if (isFolder === true || (trailing && isFolder === null)) return { file: join(out, "findings.json"), named: "folder" };
+  return trailing ? { file: bare, named: "file" } : null;
+}
+
+/** [FIX6 item 7] The line said once the findings document is written where `outFolderFindings` decided (draft). */
+function outNamedLine(named: "folder" | "file", written: string): string {
+  return named === "folder"
+    ? `--out names a folder, so the findings were written to ${valueText(written)} and the other files of this scan beside them.`
+    : `--out ends in a separator but names a file, so the findings were written to that file, ${valueText(written)}.`;
+}
+
+/**
+ * WHERE AN EXPLICIT `--out` OR
+ * `--sarif` CANNOT TAKE THE SCAN'S FILES, SAID BEFORE A FILE OF THE TREE IS READ, in one sentence (exit 1, nothing
+ * scanned), never after the scan in a raw stack (0.1.3: EISDIR, EACCES, ENOTDIR; FIX6 item 7). Two steps, each for both options in turn,
+ * so that what can be refused without making anything is refused before any folder is made:
+ * - `outPlaceRefusal`: two plain checks, neither of which walks past the file system's root: the nearest thing that exists
+ *   on the way is not a folder; the folder, or the one it would be made in, cannot be written (legal-dir.ts
+ *   `folderNotWritable`). Makes nothing.
+ * - `outFolderRefusal`: the folder is made by the writer itself (legal-dir.ts `prepareOutputFolder`, the scan's first write,
+ *   which walks from project-write.ts's anchor and refuses a link on the way), so which link is refused is 0.1.3's
+ *   decision, made earlier, and a link 0.1.3 wrote through is written through. No link logic of its own is kept here
+ *   (FIX6-FIX8 added three rounds of it, and each broke something). A link at the file's own name is refused by the writer
+ *   after the scan, as in 0.1.3.
+ * Null where none holds.
+ */
+function outPlaceRefusal(file: string, option: "--out" | "--sarif"): string | null {
+  const dir = dirname(file);
+  // The house form of a refused write (project-write.ts `sentenceFor`): which path, what stands in its way, what to do.
+  const head = `${PROGRAM_NAME}: stopped before writing ${valueText(file)}:`;
+  for (let at = dir; ; at = dirname(at)) {
+    let st: ReturnType<typeof statSync>;
+    try {
+      st = statSync(at);
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if ((code === "ENOENT" || code === "ENOTDIR") && dirname(at) !== at) continue;
+      break;
+    }
+    if (st.isDirectory()) break;
+    const kind = notRegularKindOf(st);
+    return `${head} ${valueText(at)} is ${kind === null ? "a file" : kindWords(kind)}, not a folder, so nothing can be written in it. Nothing was scanned. Give ${option} a folder, or a file in a folder.`;
+  }
+  const blocked = folderNotWritable(dir);
+  if (blocked !== null) return `${head} ${valueText(blocked)} cannot be written${blocked === dir ? "" : `, so the folder ${option} names cannot be made in it`}. Nothing was scanned. Give ${option} a folder you can write.`;
+  return null;
+}
+
+/** The second step of `outPlaceRefusal`'s doc: the folder made by the writer, its refusal in one sentence. */
+function outFolderRefusal(file: string, option: "--out" | "--sarif"): string | null {
+  try {
+    prepareOutputFolder(file);
+  } catch (e) {
+    if (!isLinkRefusal(e)) throw e;
+    // FIX7's sentence for a link; any other kind (not expected after the plain checks) in the writer's own words.
+    if (e.kind === "symbolic") return `${PROGRAM_NAME}: stopped before writing ${valueText(file)}: ${valueText(e.link)} is a symbolic link, so the scan's files would be written somewhere other than the path ${option} names. Nothing was scanned. Give ${option} a folder that is not a symbolic link.`;
+    return `${e.message} Nothing was scanned.`;
+  }
+  return null;
 }
 
 /**
@@ -1399,7 +1477,7 @@ targetRule(program.command("scan"), { mustBeFolder: true })
     REVIEW_DECLARATION_FLAG,
     "put the saved declaration answers this run's candidates turn on back to the person as questions (inside Claude Code through the plugin's hook, a round like any other; in a terminal at once): their rows leave the record, and each is asked as a question never put. Every other run states the saved answers it used and asks none of them. Refused with no terminal and in CI, where nobody is asked (exit 1, nothing scanned); a scan run with --declaration-from-answer carries on the rounds and asks nothing again",
   )
-  .option("--out <file>", "write findings JSON here")
+  .option("--out <file>", "write findings JSON here; a folder means <folder>/findings.json, with the scan's other files beside it")
   .option(
     "--sarif <file>",
     "write SARIF here: the coverage statements and one result counting the places that match rules, which wait for a review and are not findings (on line 1 of the workflow file that runs the step in GitHub Actions)",
@@ -1502,6 +1580,25 @@ targetRule(program.command("scan"), { mustBeFolder: true })
     // result in the folder they named), and the screen names them by their full path.
     const bare = opts.target === undefined;
     if (bare) opts.target = ".";
+    // --out NAMING A FOLDER. Until 0.1.3,
+    // `scan --out out/` ended in a raw EISDIR stack when out/ existed, which is what a first visitor types. A folder that
+    // exists, or a value ending in a path separator, means <folder>/findings.json: every file this scan writes beside
+    // --out then lands in that folder, and one line says so. Decided here, before the first reader of opts.out.
+    // [FIX6 item 7] The line is said once the document is written (below, after the display closes), never before: a write
+    // refused after it made it untrue. And before a file of the tree is read, an --out that cannot take the scan's files
+    // stops the command in one sentence.
+    let outNamed: "folder" | "file" | null = null;
+    if (typeof opts.out === "string") {
+      const inFolder = outFolderFindings(opts.out);
+      if (inFolder !== null) {
+        opts.out = inFolder.file;
+        outNamed = inFolder.named;
+      }
+    }
+    // [FIX10, FIX11] The places the person named, kept for `outPlaceRefusal` below (after every other refusal before the
+    // scan, so that none of them leaves a folder made), before the default --out is put in.
+    const outNamedPlace = typeof opts.out === "string" ? resolve(opts.out) : null;
+    const sarifNamedPlace = typeof opts.sarif === "string" ? resolve(opts.sarif) : null;
     const folderNamedHere = !bare && opts.out === undefined && personsScreen(process.env);
     const outDefaulted = opts.out === undefined && (bare || folderNamedHere);
     if (outDefaulted) opts.out = scanFilesDefault(opts.target);
@@ -1668,6 +1765,17 @@ targetRule(program.command("scan"), { mustBeFolder: true })
     }
     const declaration = declarationBeforeScan(opts, bundle.rules);
     if (declaration === null) return;
+    // An explicit --out or --sarif is
+    // refused here, before a file of the tree is read, exactly where the write after the scan would refuse it (0.1.3's
+    // decision, made earlier); its folder is made here, so this comes after every other refusal before the scan, none of
+    // which may leave a folder behind ("Nothing was scanned or written"); and the plain checks of both options come before
+    // either folder is made.
+    for (const step of [outPlaceRefusal, outFolderRefusal]) {
+      const outStop = outNamedPlace === null ? null : step(outNamedPlace, "--out");
+      if (outStop !== null) throw new StartupRefusal(outStop);
+      const sarifStop = sarifNamedPlace === null ? null : step(sarifNamedPlace, "--sarif");
+      if (sarifStop !== null) throw new StartupRefusal(sarifStop);
+    }
     // The variable and its value are named, since a terminal where CI is set takes this path too.
     if (declaration === "ci") console.log(`CI: ${CI_ENV}=${JSON.stringify(process.env[CI_ENV] ?? "")} is set in this environment, so outside a Claude Code session this scan is the rules check: it reads no answers about the product and asks nothing.`);
     if (declaration === "ci" && opts.profile) console.log(`--profile ${opts.profile} is not read: in CI no answers about the product are read, so the rules of every region run.`);
@@ -1691,6 +1799,8 @@ targetRule(program.command("scan"), { mustBeFolder: true })
     // What writing the files has to tell the person, printed after the first
     // screen rather than before it.
     const notesAfterScreen: string[] = [];
+    /** [FIX6 item 7] The findings document's path once it is written; null until then. */
+    let findingsWrittenTo: string | null = null;
     if (blockedBy !== null && legalUnwritable !== null) notesAfterScreen.push(folderNotWritableLine(shownPath(legalUnwritable), blockedBy === legalUnwritable ? null : shownPath(blockedBy)));
     // The runtime self-check (proposal §E.3) stops a scan rather than letting it finish and report
     // "no problems found" over a line the prefilter provably should not have skipped. `throughTheEngine`
@@ -1705,6 +1815,17 @@ targetRule(program.command("scan"), { mustBeFolder: true })
       targetRoot,
       read,
       profilePath,
+      // [FIX8 item C] The files this run writes, by their path, never read as source (own-outputs.ts): --out, --sarif, and
+      // the fixed names written beside --out in this run (the orientation sheet's three where it is on, the quick scan's
+      // text where it goes there). Nothing in the tree decides what is left out.
+      ownOutputPaths: [
+        opts.out,
+        opts.sarif,
+        detailPath,
+        ...(orientationOn && opts.out ? ["orientation.json", "orientation.md", ORIENTATION_SCAN_FILE].map((name) => join(dirname(resolve(opts.out as string)), name)) : []),
+      ]
+        .filter((p): p is string => typeof p === "string")
+        .map((p) => resolve(p)),
       scopeSettlements,
       profileLeftOut,
       // THE ONE PATH ON WHICH THE BUDGET IS ON BY DEFAULT. Every other
@@ -1825,6 +1946,7 @@ targetRule(program.command("scan"), { mustBeFolder: true })
       // throwing `RangeError: Invalid string length` after detection has already finished. See
       // findings-writer.ts for why this produces byte-identical output. The document's sha256 in the state folder, as the declaration plan's (log-digest.ts).
       const findingsWritten = writeFindingsJson(resolve(opts.out), findings);
+      findingsWrittenTo = resolve(opts.out);
       const findingsBound = recordLogDigest(processStateDir(), targetRoot, findingsDigestName(resolve(opts.out)), findingsWritten.sha256);
       if (!findingsBound.written) {
         // After the first screen; where the state folder's place is the cause, in
@@ -1896,6 +2018,8 @@ targetRule(program.command("scan"), { mustBeFolder: true })
     // decided rather than what could be confirmed file by file while the walk was going.
     // See `finish` in progress.ts.
     progress?.finish({ outPath: opts.out ? resolve(opts.out) : null, findings });
+    // [FIX6 item 7] Where --out named a folder (or a file with a separator after it), said now that the document is written.
+    if (outNamed !== null && findingsWrittenTo !== null) process.stderr.write(`${outNamedLine(outNamed, findingsWrittenTo)}\n`);
 
     // Printed BEFORE the summary, on every run, with or without `--fail-on-unreviewed`: a reader whose only
     // mistake was a typo must not be sent off to audit code the scanner never opened. Since 0.1.2 such a folder is refused before the scan (target-operand.ts), so this speaks only where the

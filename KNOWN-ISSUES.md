@@ -1,6 +1,6 @@
 # Known issues
 
-Known problems in WolfBoy 0.1.3.
+Known problems in WolfBoy 0.1.4.
 When one is fixed, it moves to the changelog.
 
 ## Whether a law applies
@@ -134,7 +134,7 @@ you answered it with 0.1.0, the scan uses none of your saved
 answers, so every region's rules run (more findings and more
 review cost, nothing hidden), until you answer that question
 again: say "review my answers" in Claude Code, or run
-`npx wolfboy@0.1.3 scan --review-declaration` in your
+`npx wolfboy@0.1.4 scan --review-declaration` in your
 project's folder.
 
 ## Running it in Claude Code

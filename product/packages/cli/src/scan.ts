@@ -56,6 +56,7 @@ import { lineKeyOf } from "./place-key.js";
 import { jobsForWalk, runCensusInWorker, runShardedBuiltin, type ResolvedJobs } from "./engine-pool.js";
 import type { ScanProgress } from "./progress.js";
 import { MAX_FILE_BYTES, MINIFIED_LINE_LIMIT } from "./walk.js";
+import { leaveOutOwnOutputs } from "./own-outputs.js";
 import { COVERAGE_LIMITS_HEADING, coverageLimits, isOwnWorkingFolder, readScopeFor } from "./read-scope.js";
 import {
   applicabilityByInstrument,
@@ -82,6 +83,12 @@ export interface ScanOptions {
   bundle: LoadedBundle;
   targetRoot: string;
   files?: string[]; // when set, skip the directory walk and scan exactly these (fixture tests)
+  /**
+   * (FIX6 item 7 before it) The files this run writes
+   * (`--out`, `--sarif` and the fixed names beside `--out`): left out of the walk by their path, and nothing else
+   * (own-outputs.ts). Absent: nothing is left out.
+   */
+  ownOutputPaths?: string[];
   scope?: GuardScope;
   profilePath?: string;
   /**
@@ -1168,13 +1175,19 @@ export function prepareScan(opts: ScanOptions): PreparedScan {
   // suite. `readScopeFor(null, …)` is the same no-op for a bundle built before the scope existed.
   // Both are computed in `orientation-inputs.ts`: they are inputs of the orientation
   // sheet every adjudicator reads, so they live in a listed verdict-rules source and this scan reads the same ones.
-  const { readScope, walked } = readScopeAndWalk({
+  const { readScope, walked: walkedWhole } = readScopeAndWalk({
     targetRoot: opts.targetRoot,
     bundleReadScope: opts.bundle.readScope,
     ...(opts.read ? { read: opts.read } : {}),
     ...(opts.files ? { files: opts.files } : {}),
     ...(opts.includeNonProduction !== undefined ? { includeNonProduction: opts.includeNonProduction } : {}),
   });
+  // (FIX6 item 7 before it) THIS RUN'S OWN OUTPUT IS NOT
+  // SOURCE: the files this run writes, named by their path before the scan, are left out here, after the walk and before
+  // anything reads the list (the engine, the census, the orientation sheet, the display), as `generated-file` rows
+  // (own-outputs.ts); an earlier scan's files are read, as 0.1.3 read them. A
+  // caller that names its own `files` walked nothing and is handed back what it named.
+  const walked = opts.files ? walkedWhole : leaveOutOwnOutputs(opts.targetRoot, walkedWhole, opts.ownOutputPaths ?? []).walked;
   // How many rules the BUNDLE ships, which is not `bundle.rules.length` once `--rules` has narrowed
   // it. `manifest.packs` is the only record of the whole, and it is read defensively: a caller that
   // hands `runScan` a hand-built manifest with no `packs` — which several gate tools do, planting a

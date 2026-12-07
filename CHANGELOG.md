@@ -12,6 +12,44 @@ released; each release's entry below states that date.
 
 <!-- When this section becomes a release: "Released YYYY-MM-DD. Apache-2.0 from YYYY-MM-DD (two years later)." -->
 
+## [0.1.4] - 2026-12-07
+
+Released 2026-12-07. Apache-2.0 from 2028-12-07 (two years later).
+
+### Fixed
+
+- `Promise.race(...)`, and the same call on Bluebird, RSVP, Effect, Observable or rxjs, is no longer marked as the
+  special category "race", and neither is a name that joins `race` to a concurrency word (`race_lock`, `RACE_TIMEOUT`,
+  `RaceGuard`, `dataRace`). A person's field (`user.race`), a column or key, and a name for the category itself
+  (`raceEthnicity`, `race_code`) are still marked (`eu-special-categories-003`, `ai-prohibited-003`).
+- Fewer marks on an interactive segmentation tool's "negative prompt" (a click that marks background), which is not an
+  image generator's negative prompt: one way of naming it is no longer marked. The same token joined to click, point,
+  marker or dot is still marked, and so is a generator's `negative_prompt` (`ai-prohibited-004`).
+- Playback, scroll, cursor and seek positions and speeds, a page's `headings` beside a scroll position, and CSS
+  typography (`tracking-tight`, letter-spacing custom properties) are no longer marked as location tracking. A line that
+  names a place, such as GPS, a latitude, a route or a vehicle, is still marked (`device-telemetry-001`).
+- How long a presigned or signed link works (`presigned_url_ttl`, `generate_signed_url(expiration=timedelta(...))`, an
+  Azure SAS expiry) is no longer marked as how long personal data is kept. Export, clean-up, session and token
+  lifetimes are still marked (`eu-retention-004`).
+- `scan --out <folder>`, with a folder that exists or a path ending in `/`, writes `<folder>/findings.json` and the
+  scan's other files beside it, and says so after writing. 0.1.3 stopped with an `EISDIR` error after the scan when the
+  folder existed; when it did not, 0.1.3 wrote the findings to a file with the folder's name.
+- A scan whose `--out` is inside the folder it scans no longer reads, as source, the files at the paths it is about to
+  write (the findings file, quick-scan.txt, the orientation files) that an earlier scan left there; the screen counts
+  them as this scan's own output. The `payloads/` folder and `declaration-plan.json` a scan also writes beside `--out`
+  are still read, as in 0.1.3, and so is every other file.
+- An `--out` or `--sarif` that cannot be used (a folder on the way that is a symbolic link the write would refuse, a
+  file where a folder must be, a folder you cannot write) is refused before the scan starts, in one sentence, with exit
+  code 1; 0.1.3 refused it only when writing, after the scan. A symbolic link at the file's own name is still refused
+  when writing, after the scan, as in 0.1.3.
+
+### Changed
+
+- The first scan with 0.1.4 reviews the findings of the five rules above again, once. Verdicts on every other rule's
+  findings carry over: the review's instructions did not change.
+- If an earlier scan's `--out` was inside the scanned folder, findings only in the files 0.1.4 no longer reads are gone;
+  one that also had places there is reviewed again.
+
 ## [0.1.3] - 2026-11-27
 
 Released 2026-11-27. Apache-2.0 from 2028-11-27 (two years later).
@@ -131,7 +169,8 @@ Released 2026-11-21. Apache-2.0 from 2028-11-21 (two years later).
 
 Released 2026-11-16. Apache-2.0 from 2028-11-16 (two years later).
 
-[Unreleased]: https://github.com/innit-llc/wolfboy/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/innit-llc/wolfboy/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/innit-llc/wolfboy/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/innit-llc/wolfboy/compare/v0.1.1...v0.1.3
 [0.1.1]: https://github.com/innit-llc/wolfboy/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/innit-llc/wolfboy/releases/tag/v0.1.0

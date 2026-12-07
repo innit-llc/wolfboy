@@ -210,6 +210,14 @@ detector:
       - waypoint
     position_record_noun_token:
       - trip
+    place_gate_word:
+      - gps
+      - gnss
+      - location
+      - geolocation
+      - route
+      - dashcam
+      - track_point
     tracked_thing_noun:
       - device
       - vehicle
@@ -321,6 +329,9 @@ detector:
     position_record_noun_token:
       case_insensitive: true
       separator_insensitive: true
+    place_gate_word:
+      case_insensitive: true
+      separator_insensitive: true
   match:
     - (?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&telemetry_protocol_layer_token)|(?&telemetry_protocol_layer))
     - (?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&device_identity_token)(?:s|es)?(?![a-z])|(?&device_identity))
@@ -328,7 +339,25 @@ detector:
     - (?&geo_axis_field)[^\n]{0,80}(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field))|(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field))[^\n]{0,80}(?&geo_axis_field)
     - (?&geo_axis_field)[^\n]{0,60}(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun))|(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun))[^\n]{0,60}(?&geo_axis_field)|(?&geo_axis_field)[^\n]{0,60}(?&tracked_thing_noun)|(?&tracked_thing_noun)[^\n]{0,60}(?&geo_axis_field)
     - (?:<[Cc]olumn|[Cc]olumn\s+name|ADD\s+COLUMN|[Aa]dd[_\-]?[Cc]olumn|[Tt]\.(?:decimal|float|double|string)|models\.(?:FloatField|DecimalField)|DOUBLE|FLOAT|DECIMAL|NUMERIC)[^\n]{0,70}(?&geo_axis_field)|(?&geo_axis_field)[^\n]{0,70}(?:<[Cc]olumn|[Cc]olumn\s+name|ADD\s+COLUMN|[Aa]dd[_\-]?[Cc]olumn|[Tt]\.(?:decimal|float|double|string)|models\.(?:FloatField|DecimalField)|DOUBLE|FLOAT|DECIMAL|NUMERIC)
-    - (?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field))[^\n]{0,60}(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun))|(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun))[^\n]{0,60}(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field))
+    - ^(?=[^\n]*?(?=(?:(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?!(?:s|(?<=HEADING)S)(?<=[Aa][Dd][Ii][Nn][Gg][Ss]))(?:s|es)?(?![a-z])|(?&geo_motion_field))|(?:(?&geo_axis_field)|(?&geo_latitude)|(?&geo_longitude)|(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_latitude_token)(?:s|es)?(?![a-z])|(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_tuple_token)|(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?:(?![Pp]osition|POSITION)(?&position_record_noun)|(?&position_record_noun_token)|(?&tracked_thing_noun)|(?&place_gate_word)|(?![Ll]ong|LONG)(?&geo_longitude_token))(?:s|es)?(?![a-z]))))(?<!(?:[Pp]layback|PLAYBACK|(?:(?<![A-Za-z])[Pp]|(?<=[a-z])P)lay(?:[Ss]tart|[Ee]nd|[Hh]ead)?|[Aa]nimation|ANIMATION|[Aa]nim|[Ss]croll|SCROLL|[Ss]crub(?:ber)?|[Ss]eek|SEEK|[Zz]oom|[Tt]ween|[Tt]ransition|[Vv]ideo|VIDEO|[Aa]udio|AUDIO|[Mm]edia|MEDIA|[Tt]imeline|[Ss]lider|[Tt]yping|[Cc]ursor|CURSOR|[Cc]aret|[Mm]ouse|[Pp]ointer|[Tt]humb)[_\-.]?)(?<!(?:[Ff]ont|[Tt]ext)-)(?!(?<=--)(?:(?<=(?:var\(|-\(|[Pp]roperty(?:Value)?\([
+      \t]{0,4}["'`])[ \t]{0,4}--)|[A-Za-z0-9_-]{0,40}[ \t]{0,4}["']?[
+      \t]{0,4}:)))[^\n]*?(?:(?=(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field)))(?<!(?:[Ff]ont|[Tt]ext)-)(?!(?<=--)(?:(?<=(?:var\(|-\(|[Pp]roperty(?:Value)?\([
+      \t]{0,4}["'`])[ \t]{0,4}--)|[A-Za-z0-9_-]{0,40}[ \t]{0,4}["']?[
+      \t]{0,4}:))(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field))[^\n]{0,60}(?=(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun)))(?!(?<=--[A-Za-z0-9-]{0,40})(?:(?<=(?:var\(|-\(|[Pp]roperty(?:Value)?\([
+      \t]{0,4}["'`])[ \t]{0,4}--[A-Za-z0-9-]{0,40})|[A-Za-z0-9_-]{0,40}[ \t]{0,4}["']?[
+      \t]{0,4}:))(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun))(?!-(?:tighter|tight|normal|wide|wider|widest|dense|denser|densest|loose|looser|loosest|snug|\[|[0-9]))(?<!@apply\b[^\n]{0,200})|(?=(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun)))(?!(?<=--[A-Za-z0-9-]{0,40})(?:(?<=(?:var\(|-\(|[Pp]roperty(?:Value)?\([
+      \t]{0,4}["'`])[ \t]{0,4}--[A-Za-z0-9-]{0,40})|[A-Za-z0-9_-]{0,40}[ \t]{0,4}["']?[
+      \t]{0,4}:))(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun))(?!-(?:tighter|tight|normal|wide|wider|widest|dense|denser|densest|loose|looser|loosest|snug|\[|[0-9]))[^\n]{0,60}(?=(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field)))(?<!(?:[Ff]ont|[Tt]ext)-)(?!(?<=--)(?:(?<=(?:var\(|-\(|[Pp]roperty(?:Value)?\([
+      \t]{0,4}["'`])[ \t]{0,4}--)|[A-Za-z0-9_-]{0,40}[ \t]{0,4}["']?[
+      \t]{0,4}:))(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field))(?<!@apply\b[^\n]{0,200}))|(?:(?=(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field)))(?<!(?:[Pp]layback|PLAYBACK|(?:(?<![A-Za-z])[Pp]|(?<=[a-z])P)lay(?:[Ss]tart|[Ee]nd|[Hh]ead)?|[Aa]nimation|ANIMATION|[Aa]nim|[Ss]croll|SCROLL|[Ss]crub(?:ber)?|[Ss]eek|SEEK|[Zz]oom|[Tt]ween|[Tt]ransition|[Vv]ideo|VIDEO|[Aa]udio|AUDIO|[Mm]edia|MEDIA|[Tt]imeline|[Ss]lider|[Tt]yping)[_\-.]?)(?<!(?:[Ff]ont|[Tt]ext)-)(?!(?<=--)(?:(?<=(?:var\(|-\(|[Pp]roperty(?:Value)?\([
+      \t]{0,4}["'`])[ \t]{0,4}--)|[A-Za-z0-9_-]{0,40}[ \t]{0,4}["']?[
+      \t]{0,4}:))(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field))[^\n]{0,60}(?=(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun)))(?<!(?:[Pp]layback|PLAYBACK|(?:(?<![A-Za-z])[Pp]|(?<=[a-z])P)lay(?:[Ss]tart|[Ee]nd|[Hh]ead)?|[Aa]nimation|ANIMATION|[Aa]nim|[Ss]croll|SCROLL|[Ss]crub(?:ber)?|[Ss]eek|SEEK|[Zz]oom|[Tt]ween|[Tt]ransition|[Vv]ideo|VIDEO|[Aa]udio|AUDIO|[Mm]edia|MEDIA|[Tt]imeline|[Ss]lider|[Cc]ursor|CURSOR|[Cc]aret|[Mm]ouse|[Pp]ointer|[Tt]humb)[_\-.]?)(?!(?<=--[A-Za-z0-9-]{0,40})(?:(?<=(?:var\(|-\(|[Pp]roperty(?:Value)?\([
+      \t]{0,4}["'`])[ \t]{0,4}--[A-Za-z0-9-]{0,40})|[A-Za-z0-9_-]{0,40}[ \t]{0,4}["']?[
+      \t]{0,4}:))(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun))(?!-(?:tighter|tight|normal|wide|wider|widest|dense|denser|densest|loose|looser|loosest|snug|\[|[0-9]))(?<!@apply\b[^\n]{0,200})|(?=(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun)))(?<!(?:[Pp]layback|PLAYBACK|(?:(?<![A-Za-z])[Pp]|(?<=[a-z])P)lay(?:[Ss]tart|[Ee]nd|[Hh]ead)?|[Aa]nimation|ANIMATION|[Aa]nim|[Ss]croll|SCROLL|[Ss]crub(?:ber)?|[Ss]eek|SEEK|[Zz]oom|[Tt]ween|[Tt]ransition|[Vv]ideo|VIDEO|[Aa]udio|AUDIO|[Mm]edia|MEDIA|[Tt]imeline|[Ss]lider|[Cc]ursor|CURSOR|[Cc]aret|[Mm]ouse|[Pp]ointer|[Tt]humb)[_\-.]?)(?!(?<=--[A-Za-z0-9-]{0,40})(?:(?<=(?:var\(|-\(|[Pp]roperty(?:Value)?\([
+      \t]{0,4}["'`])[ \t]{0,4}--[A-Za-z0-9-]{0,40})|[A-Za-z0-9_-]{0,40}[ \t]{0,4}["']?[
+      \t]{0,4}:))(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&position_record_noun_token)(?:s|es)?(?![a-z])|(?&position_record_noun))(?!-(?:tighter|tight|normal|wide|wider|widest|dense|denser|densest|loose|looser|loosest|snug|\[|[0-9]))[^\n]{0,60}(?=(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field)))(?<!(?:[Pp]layback|PLAYBACK|(?:(?<![A-Za-z])[Pp]|(?<=[a-z])P)lay(?:[Ss]tart|[Ee]nd|[Hh]ead)?|[Aa]nimation|ANIMATION|[Aa]nim|[Ss]croll|SCROLL|[Ss]crub(?:ber)?|[Ss]eek|SEEK|[Zz]oom|[Tt]ween|[Tt]ransition|[Vv]ideo|VIDEO|[Aa]udio|AUDIO|[Mm]edia|MEDIA|[Tt]imeline|[Ss]lider|[Tt]yping)[_\-.]?)(?<!(?:[Ff]ont|[Tt]ext)-)(?!(?<=--)(?:(?<=(?:var\(|-\(|[Pp]roperty(?:Value)?\([
+      \t]{0,4}["'`])[ \t]{0,4}--)|[A-Za-z0-9_-]{0,40}[ \t]{0,4}["']?[
+      \t]{0,4}:))(?:(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?&geo_motion_field_token)(?:s|es)?(?![a-z])|(?&geo_motion_field))(?<!@apply\b[^\n]{0,200}))
     - (?&device_pushback)
     - (?&command_builder)[^\n]{0,60}(?&contact_payload)|(?&contact_payload)[^\n]{0,60}(?&command_builder)
     - (?&logical_replication)

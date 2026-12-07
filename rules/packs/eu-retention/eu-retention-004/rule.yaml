@@ -177,7 +177,7 @@ detector:
     duration_call_prefixes:
       case_insensitive: true
   match:
-    - (?:(?&retention_words)|(?&ttl_words)(?![a-z]))[A-Za-z_]{0,10}(?&time_unit_words)(?![a-z])
+    - (?<!(?:(?:[Pp]re[_\-]?[Ss]ign(?:ed)?|PRE_?SIGN(?:ED)?)(?:[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?))?|(?:(?<![A-Za-z])[Ss]igned|(?<=[a-z])Signed|(?<![A-Za-z])SIGNED)[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?)|(?:(?<![A-Za-z])(?:SAS|[Ss]as)|(?<=[a-z])Sas)(?:[_\-]?(?:[Tt]okens?|TOKENS?|[Uu]rls?|URLS?))?|(?:[Uu]rl|URL)[_\-]?(?:[Ss]igning|SIGNING))[_\-.]?)(?:(?&retention_words)|(?&ttl_words)(?![a-z]))[A-Za-z_]{0,10}(?&time_unit_words)(?![a-z])
     - (?&retention_only_words)[A-Za-z_]{0,3}(?&moment_words)(?![a-z])
     - (?&cleanup_verbs)(?![A-Za-z])[^\n]{0,120}?(?:[1-9][0-9_]*[ \t]*\*[
       \t]*time\.(?:Hour|Minute|Second)|time\.Duration\([
@@ -189,8 +189,10 @@ detector:
       \t]*=[ \t]*[1-9]|(?&duration_call_prefixes)(?&time_unit_words)\([
       \t]*-?[1-9]|(?&time_unit_words)[ \t]*(?:=>|[:=])[
       \t]*[1-9])[^\n]{0,120}?(?&cleanup_verbs)(?![A-Za-z])
-    - (?:(?&retention_words)|(?&ttl_words)(?![a-z]))[A-Za-z_]{0,12}['"]?[ \t]*(?::=|=>|[:=]|,)[
-      \t]*(?:[1-9][0-9_]*[ \t]*\*[ \t]*time\.(?:Hour|Minute|Second)|time\.Duration\([
+    - (?<!(?:(?:[Pp]re[_\-]?[Ss]ign(?:ed)?|PRE_?SIGN(?:ED)?)(?:[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?))?|(?:(?<![A-Za-z])[Ss]igned|(?<=[a-z])Signed|(?<![A-Za-z])SIGNED)[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?)|(?:(?<![A-Za-z])(?:SAS|[Ss]as)|(?<=[a-z])Sas)(?:[_\-]?(?:[Tt]okens?|TOKENS?|[Uu]rls?|URLS?))?|(?:[Uu]rl|URL)[_\-]?(?:[Ss]igning|SIGNING))(?!(?<=[a-z])[a-z]|(?<=[A-Z])[A-Z])[A-Za-z]{0,12}[
+      \t]*\([^()\n]{0,80})(?:(?&retention_words)|(?&ttl_words)(?![a-z]))[A-Za-z_]{0,12}['"]?[
+      \t]*(?::=|=>|[:=]|,)[ \t]*(?:[1-9][0-9_]*[ \t]*\*[
+      \t]*time\.(?:Hour|Minute|Second)|time\.Duration\([
       \t]*[1-9][0-9_]*\)|[1-9][0-9_]*\.(?&time_unit_words)(?![A-Za-z_])|timedelta\([^)\n]{0,40}(?&time_unit_words)[
       \t]*=[ \t]*[1-9]|(?&duration_call_prefixes)(?&time_unit_words)\([
       \t]*-?[1-9]|(?&time_unit_words)[ \t]*(?:=>|[:=])[ \t]*[1-9])
@@ -207,17 +209,17 @@ detector:
       \t]*['"`]?[@0-9])
     - (?:(?<![\w$])(?:[Cc]lean|CLEAN|[Pp]urge|PURGE|[Pp]rune|PRUNE|[Ee]xpir|EXPIR|[Rr]etention|RETENTION|[Rr]etain|RETAIN|[Ee]vict|EVICT|[Ss]weep|SWEEP|[Rr]eap|REAP|[Hh]ousekeep|HOUSEKEEP)[A-Za-z_]{0,12}(?:->|\.|::|_)[A-Za-z_]{0,12}(?:duration|interval|max_age|period|dur|(?<![a-z])age|ttl)(?![a-z])[A-Za-z_]{0,10}[
       \t]*(?::=|=>|[:=])[
-      \t]*(?:['\"`](?:ns|us|ms|s|m|h|d|w|y|sec|secs|second|seconds|min|mins|minute|minutes|hour|hours|day|days|week|weeks|month|months|year|years)['\"`]|[1-9][0-9_]{0,6})(?![\w.])|(?<![\w$])(?=[\w$]{0,20}(?:duration|interval|max_age|period|dur|(?<![a-z])age|ttl)(?![a-z]))[A-Za-z_$][\w$]{0,30}['\"]?[
+      \t]*(?:['\"`](?:ns|us|ms|s|m|h|d|w|y|sec|secs|second|seconds|min|mins|minute|minutes|hour|hours|day|days|week|weeks|month|months|year|years)['\"`]|[1-9][0-9_]{0,6})(?![\w.])|(?<![\w$])(?![\w$]{0,30}(?:(?:[Pp]re[_\-]?[Ss]ign(?:ed)?|PRE_?SIGN(?:ED)?)(?:[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?))?|(?:(?<![A-Za-z])[Ss]igned|(?<=[a-z])Signed|(?<![A-Za-z])SIGNED)[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?)|(?:(?<![A-Za-z])(?:SAS|[Ss]as)|(?<=[a-z])Sas)(?:[_\-]?(?:[Tt]okens?|TOKENS?|[Uu]rls?|URLS?))?|(?:[Uu]rl|URL)[_\-]?(?:[Ss]igning|SIGNING))(?!(?<=[a-z])[a-z]|(?<=[A-Z])[A-Z]))(?=[\w$]{0,20}(?:duration|interval|max_age|period|dur|(?<![a-z])age|ttl)(?![a-z]))[A-Za-z_$][\w$]{0,30}['\"]?[
       \t]*(?::=|=>|[:=])[
-      \t]*['\"`](?:ns|us|ms|s|m|h|d|w|y|sec|secs|second|seconds|min|mins|minute|minutes|hour|hours|day|days|week|weeks|month|months|year|years)['\"`][^\n]{0,200}?(?<![\w$])(?=[\w$]{0,20}(?:duration|interval|max_age|period|dur|(?<![a-z])age|ttl)(?![a-z]))[A-Za-z_$][\w$]{0,30}['\"]?[
+      \t]*['\"`](?:ns|us|ms|s|m|h|d|w|y|sec|secs|second|seconds|min|mins|minute|minutes|hour|hours|day|days|week|weeks|month|months|year|years)['\"`][^\n]{0,200}?(?<![\w$])(?![\w$]{0,30}(?:(?:[Pp]re[_\-]?[Ss]ign(?:ed)?|PRE_?SIGN(?:ED)?)(?:[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?))?|(?:(?<![A-Za-z])[Ss]igned|(?<=[a-z])Signed|(?<![A-Za-z])SIGNED)[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?)|(?:(?<![A-Za-z])(?:SAS|[Ss]as)|(?<=[a-z])Sas)(?:[_\-]?(?:[Tt]okens?|TOKENS?|[Uu]rls?|URLS?))?|(?:[Uu]rl|URL)[_\-]?(?:[Ss]igning|SIGNING))(?!(?<=[a-z])[a-z]|(?<=[A-Z])[A-Z]))(?=[\w$]{0,20}(?:duration|interval|max_age|period|dur|(?<![a-z])age|ttl)(?![a-z]))[A-Za-z_$][\w$]{0,30}['\"]?[
       \t]*(?::=|=>|[:=])[
-      \t]*[1-9][0-9_]{0,6}(?![\w.])|(?<![\w$])(?=[\w$]{0,20}(?:duration|interval|max_age|period|dur|(?<![a-z])age|ttl)(?![a-z]))[A-Za-z_$][\w$]{0,30}['\"]?[
+      \t]*[1-9][0-9_]{0,6}(?![\w.])|(?<![\w$])(?![\w$]{0,30}(?:(?:[Pp]re[_\-]?[Ss]ign(?:ed)?|PRE_?SIGN(?:ED)?)(?:[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?))?|(?:(?<![A-Za-z])[Ss]igned|(?<=[a-z])Signed|(?<![A-Za-z])SIGNED)[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?)|(?:(?<![A-Za-z])(?:SAS|[Ss]as)|(?<=[a-z])Sas)(?:[_\-]?(?:[Tt]okens?|TOKENS?|[Uu]rls?|URLS?))?|(?:[Uu]rl|URL)[_\-]?(?:[Ss]igning|SIGNING))(?!(?<=[a-z])[a-z]|(?<=[A-Z])[A-Z]))(?=[\w$]{0,20}(?:duration|interval|max_age|period|dur|(?<![a-z])age|ttl)(?![a-z]))[A-Za-z_$][\w$]{0,30}['\"]?[
       \t]*(?::=|=>|[:=])[
-      \t]*[1-9][0-9_]{0,6}(?![\w.])[^\n]{0,200}?(?<![\w$])(?=[\w$]{0,20}(?:duration|interval|max_age|period|dur|(?<![a-z])age|ttl)(?![a-z]))[A-Za-z_$][\w$]{0,30}['\"]?[
+      \t]*[1-9][0-9_]{0,6}(?![\w.])[^\n]{0,200}?(?<![\w$])(?![\w$]{0,30}(?:(?:[Pp]re[_\-]?[Ss]ign(?:ed)?|PRE_?SIGN(?:ED)?)(?:[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?))?|(?:(?<![A-Za-z])[Ss]igned|(?<=[a-z])Signed|(?<![A-Za-z])SIGNED)[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?)|(?:(?<![A-Za-z])(?:SAS|[Ss]as)|(?<=[a-z])Sas)(?:[_\-]?(?:[Tt]okens?|TOKENS?|[Uu]rls?|URLS?))?|(?:[Uu]rl|URL)[_\-]?(?:[Ss]igning|SIGNING))(?!(?<=[a-z])[a-z]|(?<=[A-Z])[A-Z]))(?=[\w$]{0,20}(?:duration|interval|max_age|period|dur|(?<![a-z])age|ttl)(?![a-z]))[A-Za-z_$][\w$]{0,30}['\"]?[
       \t]*(?::=|=>|[:=])[
-      \t]*['\"`](?:ns|us|ms|s|m|h|d|w|y|sec|secs|second|seconds|min|mins|minute|minutes|hour|hours|day|days|week|weeks|month|months|year|years)['\"`]|['\"](?=[\w$.-]{0,30}(?:duration|interval|max_age|period|dur|(?<![a-z])age|ttl)(?![a-z]))[A-Za-z_$][\w$.-]{0,40}['\"][^\n]{0,160}?['\"]?(?:value|Value|VALUE|default|Default|DEFAULT)['\"]?[
+      \t]*['\"`](?:ns|us|ms|s|m|h|d|w|y|sec|secs|second|seconds|min|mins|minute|minutes|hour|hours|day|days|week|weeks|month|months|year|years)['\"`]|['\"](?![\w$.-]{0,30}(?:(?:[Pp]re[_\-]?[Ss]ign(?:ed)?|PRE_?SIGN(?:ED)?)(?:[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?))?|(?:(?<![A-Za-z])[Ss]igned|(?<=[a-z])Signed|(?<![A-Za-z])SIGNED)[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?)|(?:(?<![A-Za-z])(?:SAS|[Ss]as)|(?<=[a-z])Sas)(?:[_\-]?(?:[Tt]okens?|TOKENS?|[Uu]rls?|URLS?))?|(?:[Uu]rl|URL)[_\-]?(?:[Ss]igning|SIGNING))(?!(?<=[a-z])[a-z]|(?<=[A-Z])[A-Z]))(?=[\w$.-]{0,30}(?:duration|interval|max_age|period|dur|(?<![a-z])age|ttl)(?![a-z]))[A-Za-z_$][\w$.-]{0,40}['\"][^\n]{0,160}?['\"]?(?:value|Value|VALUE|default|Default|DEFAULT)['\"]?[
       \t]*(?::=|=>|[:=])[ \t]*['\"]?[1-9][0-9_]{0,6}(?![\w.])|^[
-      \t]*\.(?=[\w$]{0,24}(?:duration|interval|max_age|period|ttl|dur)(?![a-z]))[A-Za-z_$][\w$]{0,30}[
+      \t]*\.(?![\w$]{0,30}(?:(?:[Pp]re[_\-]?[Ss]ign(?:ed)?|PRE_?SIGN(?:ED)?)(?:[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?))?|(?:(?<![A-Za-z])[Ss]igned|(?<=[a-z])Signed|(?<![A-Za-z])SIGNED)[_\-]?(?:[Uu]rls?|URLS?|[Ll]inks?|LINKS?)|(?:(?<![A-Za-z])(?:SAS|[Ss]as)|(?<=[a-z])Sas)(?:[_\-]?(?:[Tt]okens?|TOKENS?|[Uu]rls?|URLS?))?|(?:[Uu]rl|URL)[_\-]?(?:[Ss]igning|SIGNING))(?!(?<=[a-z])[a-z]|(?<=[A-Z])[A-Z]))(?=[\w$]{0,24}(?:duration|interval|max_age|period|ttl|dur)(?![a-z]))[A-Za-z_$][\w$]{0,30}[
       \t]*=[ \t]*[1-9][0-9_]{0,6}(?:[ \t]*\*[ \t]*[1-9][0-9_]{0,6}){0,3}[ \t]*[,}])
     - (?<![\w$.])(?:System\.getProperty|System\.getenv|os\.environ\.get|os\.getenv|process\.env\.get|getenv|GetEnvDefault|getOrDefault|GetIntDefault|GetStringDefault|GetDurationDefault|GetInt64Default|config\.get|conf\.get|cfg\.get|settings\.get|env\.get|getConfig|getProperty|getSetting)[A-Za-z_]{0,14}[
       \t]*\([

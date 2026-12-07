@@ -1,0 +1,173 @@
+lists:
+  race_concurrency_parts:
+    kind: term
+    purpose: The parts that, joined after the token `race` (camelCase, snake_case, kebab-case or
+      SCREAMING_CASE), make it the name of a concurrency construct rather than the category of
+      personal data - for the rules that read the race family and must not read `raceTimeout` as a
+      person's race.
+    entries:
+      - term: Race condition
+        anchors:
+          - Condition
+          - condition
+          - CONDITION
+        position_bound: true
+        note: "`raceCondition`, `race_condition`, `RACE_CONDITION`. Both rules also cancel a line carrying
+          this compound in match_without; the part is here so the per-token reading agrees."
+      - term: Timeout
+        anchors:
+          - Timeout
+          - timeout
+          - TIMEOUT
+          - TimeOut
+        position_bound: true
+        note: "`raceTimeout(promise, ms)`, `race_timeout`: a promise raced against a timer."
+      - term: Guard
+        anchors:
+          - Guard
+          - guard
+          - GUARD
+        position_bound: true
+        note: "`RaceGuard`, `race_guard`: a lock-like object that keeps two callers from racing."
+      - term: Lock
+        anchors:
+          - Lock
+          - lock
+          - LOCK
+        position_bound: true
+        note: "`raceLock`, `race_lock`."
+      - term: Mutex
+        anchors:
+          - Mutex
+          - mutex
+          - MUTEX
+        position_bound: true
+        note: "`raceMutex`."
+      - term: Semaphore
+        anchors:
+          - Semaphore
+          - semaphore
+          - SEMAPHORE
+        position_bound: true
+        note: "`raceSemaphore`."
+      - term: Promise
+        anchors:
+          - Promise
+          - promise
+          - PROMISE
+          - Promises
+          - promises
+        position_bound: true
+        note: "`racePromise`, `race_promises`: the promises being raced."
+      - term: Async
+        anchors:
+          - Async
+          - async
+          - ASYNC
+        position_bound: true
+        note: "`raceAsync`."
+      - term: Await
+        anchors:
+          - Await
+          - await
+          - AWAIT
+        position_bound: true
+        note: "`raceAwait`."
+      - term: Abort
+        anchors:
+          - Abort
+          - abort
+          - ABORT
+        position_bound: true
+        note: "`raceAbort`: a promise raced against an abort signal."
+      - term: Cancel
+        anchors:
+          - Cancel
+          - cancel
+          - CANCEL
+          - Cancellation
+          - cancellation
+        position_bound: true
+        note: "`raceCancel`, `race_cancellation`."
+      - term: Timer
+        anchors:
+          - Timer
+          - timer
+          - TIMER
+        position_bound: true
+        note: "`raceTimer`."
+      - term: Deadline
+        anchors:
+          - Deadline
+          - deadline
+          - DEADLINE
+        position_bound: true
+        note: "`raceDeadline`, `race_deadline`."
+  race_concurrency_prefixes:
+    kind: term
+    purpose: The parts that, joined BEFORE a capitalised `Race`, make it the name of a concurrency
+      construct rather than the category of personal data - for the same two rules, read in a
+      negative lookbehind beside `Race`.
+    entries:
+      - term: Promise race
+        anchors:
+          - Promise
+          - promise
+        position_bound: true
+        note: "`PromiseRace`, `promiseRace`: the JavaScript built-in's construct named as a type or a
+          variable."
+      - term: Data race
+        anchors:
+          - Data
+          - data
+        position_bound: true
+        note: "`DataRace`, `dataRace`: the concurrency defect. A lowercase `data_race` / `data race` is
+          already cancelled by both rules' match_without."
+      - term: Async race
+        anchors:
+          - Async
+          - async
+        position_bound: true
+        note: "`AsyncRace`, `asyncRace`."
+  promise_library_receivers:
+    kind: term
+    purpose: The receivers that make a `race(` call a promise or stream library's combinator rather than
+      a person's, a form's or a classifier's race - for the two rules that read the race family,
+      read ONLY inside the positive look-behind of their call guard, which itself sits inside a
+      negative look-ahead (0.1.4 FIX7).
+    entries:
+      - term: The JavaScript built-in
+        anchors:
+          - Promise
+        position_bound: true
+        note: "`Promise.race([...])`, `Promise.race<T>(...)`: the owner's own example of the wrong sense
+          (2026-11-30)."
+      - term: Bluebird
+        anchors:
+          - Bluebird
+          - bluebird
+          - BPromise
+        position_bound: true
+        note: "Bluebird and the alias its documentation uses. The one-letter alias `P` is NOT here: a
+          one-letter receiver is not a library name, and `p.race(...)` is as likely a person's
+          setter."
+      - term: RSVP
+        anchors:
+          - RSVP
+        position_bound: true
+        note: "`RSVP.race(...)`."
+      - term: Effect
+        anchors:
+          - Effect
+        position_bound: true
+        note: Effect-TS `Effect.race(a, b)`. The word names no person and no classifier.
+      - term: RxJS
+        anchors:
+          - Observable
+          - rxjs
+        position_bound: true
+        note: "RxJS 5's static `Observable.race(...)` and a namespace import's `rxjs.race(...)`. A bare
+          `race(` (RxJS 6's function) has no receiver and is NOT refused: an array or spread
+          argument is no sign of a library, since a person's multi-valued setter and an inference
+          prompt's options are written the same way (0.1.4 FIX7). The library `q` is NOT here
+          either: its receiver `Q` is one letter."

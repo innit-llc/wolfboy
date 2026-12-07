@@ -57,6 +57,7 @@ import { CANDIDATE_LINE_TEXT_CHARS, confirmedInRecord, productPrintedRedaction, 
 import { redactCutText, type PrintedRedaction } from "./credential-redaction.js";
 import type { Findings, Rule } from "wolfboy-schemas";
 import { OWN_WORKING_FOLDER, refusedByRuleOf } from "./read-scope.js";
+import { folderKind, isScannableName } from "./walk.js";
 import { toldArgs } from "./scanner-command.js";
 
 /**
@@ -417,13 +418,44 @@ export interface FoldersNotRead {
   /** Dependency lock files and test or story files refused by their names, counted apart. */
   lockFiles: number;
   testFiles: number;
+  /**
+   * The files own-outputs.ts left out
+   * because this scan writes them, which are not dependency lock files and are not called so.
+   */
+  ownOutputFiles?: number;
+  /**
+   * [FIX6 item 7, FIX10 B3] The `.git` files the walker left out (a git worktree's or a submodule's pointer): machine-written,
+   * neither a dependency lock file nor this scan's output.
+   */
+  machineFiles?: number;
   /** Files refused by their names where only the member's counts say so (no walker row tells their kind). */
   byName?: number;
 }
+/**
+ * The files of `generated-file` rows
+ * that are not dependency lock files, in two counts. The walker gives that reason to the lock files it refuses by name
+ * (walk.ts `isScannableName` false) and to a `.git` that is a file (walk.ts `folderKind` "git": a git worktree's or a
+ * submodule's pointer); own-outputs.ts adds rows of its own for the files this scan writes, which the walker would have
+ * read, so a row naming any other file is own-outputs.ts's: `own`, this scan's own output. A row naming a `.git` file is
+ * the walker's: `machine`, machine-written, as it was said until FIX8 (FIX8 called it this scan's own output, untrue).
+ */
+function generatedFilesOf(rows: readonly { reason?: string; files?: number | null; examples?: string[] }[]): { own: number; machine: number } {
+  let own = 0;
+  let machine = 0;
+  for (const r of rows) {
+    if (r.reason !== "generated-file") continue;
+    const names = (r.examples ?? []).map((x) => x.split(/[\\/]/).pop() ?? x);
+    if (names.some((name) => isScannableName(name) && folderKind(name) !== "git")) own += r.files ?? 0;
+    else if (names.some((name) => folderKind(name) === "git")) machine += r.files ?? 0;
+  }
+  return { own, machine };
+}
 export function foldersNotReadOf(findings: Findings): FoldersNotRead | null {
-  const r = refusedByRuleOf((findings as { excluded_by_walker?: { reason?: string; dir?: string; files?: number | null }[] }).excluded_by_walker ?? []);
+  const rows = (findings as { excluded_by_walker?: { reason?: string; dir?: string; files?: number | null; examples?: string[] }[] }).excluded_by_walker ?? [];
+  const r = refusedByRuleOf(rows);
   if (r.folders.length > 0 || r.lockFiles + r.testFiles > 0) {
-    return { files: r.folderFiles, uncounted: r.uncounted, folders: r.folders.length, names: r.folders.map((f) => f.dir), lockFiles: r.lockFiles, testFiles: r.testFiles };
+    const g = generatedFilesOf(rows);
+    return { files: r.folderFiles, uncounted: r.uncounted, folders: r.folders.length, names: r.folders.map((f) => f.dir), lockFiles: r.lockFiles - g.own - g.machine, testFiles: r.testFiles, ...(g.own > 0 ? { ownOutputFiles: g.own } : {}), ...(g.machine > 0 ? { machineFiles: g.machine } : {}) };
   }
   /* A document whose walker rows say nothing of what the member counts (a planted one; a scan writes both): the member's
    * counts, never less than it records ("Not read: 0 files" over two folders would hide them). Its files refused by name
@@ -465,6 +497,8 @@ export function foldersNotReadParts(d: FoldersNotRead, names: string, form: "lon
         ? [`${group(folders)} ${folders === 1 ? "folder" : "folders"}`]
         : [`${d.files > 0 ? `${group(d.files)}${plus ? "+" : ""} ${plus ? "files" : plural(d.files, "file", "files")} in ` : ""}${which}${form === "long" ? ", which the scan never reads" : ""}`];
   if ((d.lockFiles ?? 0) > 0) out.push(`${group(d.lockFiles)} dependency lock ${plural(d.lockFiles, "file", "files")}`);
+  if ((d.machineFiles ?? 0) > 0) out.push(`${group(d.machineFiles ?? 0)} machine-written ${plural(d.machineFiles ?? 0, "file", "files")}`);
+  if ((d.ownOutputFiles ?? 0) > 0) out.push(`${group(d.ownOutputFiles ?? 0)} ${plural(d.ownOutputFiles ?? 0, "file", "files")} of this scan's own output`);
   if ((d.byName ?? 0) > 0) out.push(`${group(d.byName ?? 0)} ${plural(d.byName ?? 0, "file", "files")} refused by ${d.byName === 1 ? "its name" : "their names"}`);
   if ((d.testFiles ?? 0) > 0) out.push(`${group(d.testFiles)} test or story ${plural(d.testFiles, "file", "files")}${form === "long" ? ` by ${d.testFiles === 1 ? "its name" : "their names"}` : ""}`);
   return out;
